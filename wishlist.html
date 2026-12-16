@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Wishlist | Bloodline.wears</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .wishlist-page {
+            min-height: 75vh;
+            padding: 70px 8%;
+            background: var(--cream);
+        }
+
+        .wishlist-heading {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .wishlist-heading h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 42px;
+            color: var(--black);
+            letter-spacing: 2px;
+        }
+
+        .wishlist-heading p {
+            color: #777;
+            margin-top: 10px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .saved-product {
+            background: white;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .saved-product img {
+            width: 100%;
+            height: 290px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .saved-product-info {
+            padding: 17px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .saved-product-info h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .saved-product-info p {
+            font-weight: 600;
+            color: var(--burgundy);
+        }
+
+        .remove-wishlist {
+            margin-top: 14px;
+            padding: 9px 13px;
+            border: 1px solid var(--burgundy);
+            background: transparent;
+            color: var(--burgundy);
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .remove-wishlist:hover {
+            background: var(--burgundy);
+            color: white;
+        }
+
+        .empty-wishlist {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 60px 15px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .empty-wishlist h2 {
+            font-family: 'Oswald', sans-serif;
+            margin-bottom: 12px;
+        }
+
+        .empty-wishlist a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 22px;
+            background: var(--burgundy);
+            color: white;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .wishlist-page {
+                padding: 45px 5%;
+            }
+
+            .wishlist-heading h1 {
+                font-size: 32px;
+            }
+
+            .saved-product img {
+                height: 230px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">BLOODLINE<span>.WEARS</span></div>
+
+        <nav>
+            <a href="bloodline-wears.html">HOME</a>
+            <a href="bloodline-wears.html#categories">COLLECTIONS</a>
+            <a href="products.html">ALL PRODUCTS</a>
+        </nav>
+
+        <div class="nav-icons">
+            <a href="wishlist.html" class="nav-icon" data-tooltip="Wishlist">♡</a>
+            <a href="products.html" class="nav-icon" data-tooltip="Shopping">🛍</a>
+        </div>
+    </header>
+
+    <main class="wishlist-page">
+
+        <div class="wishlist-heading">
+            <h1>MY WISHLIST</h1>
+            <p>Your favourites, all in one place.</p>
+        </div>
+
+        <div class="wishlist-grid" id="wishlistGrid"></div>
+
+    </main>
+
+    <script>
+        const wishlistGrid = document.getElementById("wishlistGrid");
+
+        function getWishlist() {
+            try {
+                return JSON.parse(
+                    localStorage.getItem("bloodlineWishlist")
+                ) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function renderWishlist() {
+            const wishlist = getWishlist();
+
+            wishlistGrid.innerHTML = "";
+
+            if (wishlist.length === 0) {
+                wishlistGrid.innerHTML = `
+                    <div class="empty-wishlist">
+                        <h2>YOUR WISHLIST IS EMPTY</h2>
+                        <p>Looks like you haven't saved anything yet.</p>
+                        <a href="products.html">EXPLORE COLLECTION</a>
+                    </div>
+                `;
+                return;
+            }
+
+            wishlist.forEach((product, index) => {
+                const card = document.createElement("div");
+                card.className = "saved-product";
+
+                const image = document.createElement("img");
+                image.src = product.image;
+                image.alt = product.name;
+
+                const info = document.createElement("div");
+                info.className = "saved-product-info";
+
+                const name = document.createElement("h3");
+                name.textContent = product.name;
+
+                const price = document.createElement("p");
+                price.textContent = product.price;
+
+                const removeButton = document.createElement("button");
+                removeButton.className = "remove-wishlist";
+                removeButton.textContent = "REMOVE ♡";
+
+                removeButton.addEventListener("click", (event) => {
+                    event.stopPropagation();
+
+                    const updatedWishlist = getWishlist();
+                    updatedWishlist.splice(index, 1);
+
+                    localStorage.setItem(
+                        "bloodlineWishlist",
+                        JSON.stringify(updatedWishlist)
+                    );
+
+                    renderWishlist();
+                });
+
+                info.append(name, price, removeButton);
+                card.append(image, info);
+
+                card.addEventListener("click", () => {
+                    window.location.href =
+                        "products.html?quickView=" +
+                        encodeURIComponent(product.name)+
+                        "&returnTo=wishlist.html";
+                });
+
+                wishlistGrid.appendChild(card);
+            });
+        }
+
+        renderWishlist();
+    </script>
+
+</body>
+</html>
